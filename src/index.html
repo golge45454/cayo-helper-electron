@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cayo Helper</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="app-container">
+
+        <!-- Header -->
+        <header>
+            <div class="logo">🌴 Cayo Helper</div>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="calculator">Calculator</button>
+                <button class="tab-btn" data-tab="settings">Settings</button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main>
+            <!-- CALCULATOR TAB -->
+            <div id="calculator" class="tab-content active">
+
+                <!-- Player Count -->
+                <div class="section">
+                    <label class="section-title">Team Size</label>
+                    <div class="player-control">
+                        <input type="range" id="playerSlider" min="1" max="4" value="1" step="1">
+                        <div class="player-value" id="playerValue">1 Player</div>
+                    </div>
+                </div>
+
+                <!-- Main Target -->
+                <div class="section">
+                    <label class="section-title">Primary Target</label>
+                    <div class="custom-select" id="mainTargetDropdown">
+                        <div class="select-trigger glass-input" id="mainTargetTrigger">
+                            <span id="selectedMainTarget">Sinsimito Tequila</span>
+                        </div>
+                        <div class="select-options" id="mainTargetOptions">
+                            <div class="select-option" data-value="Sinsimito Tequila">Sinsimito Tequila</div>
+                            <div class="select-option" data-value="Ruby Necklace">Ruby Necklace</div>
+                            <div class="select-option" data-value="Bearer Bonds">Bearer Bonds</div>
+                            <div class="select-option" data-value="Pink Diamond">Pink Diamond</div>
+                            <div class="select-option" data-value="Madrazo Files">Madrazo Files</div>
+                            <div class="select-option" data-value="Panther Statue">Panther Statue</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Grid -->
+                <div class="section">
+                    <label class="section-title">Loot Available</label>
+                    <div class="loot-grid">
+
+                        <!-- Gold -->
+                        <div class="loot-card" id="card-Gold">
+                            <div class="loot-icon">🏆</div>
+                            <div class="loot-name">Gold</div>
+                            <div class="spinner">
+                                <button class="spin-btn" onclick="adjust('Gold', -1)">-</button>
+                                <input type="number" id="inp-Gold" value="0" readonly>
+                                <button class="spin-btn" onclick="adjust('Gold', 1)">+</button>
+                            </div>
+                            <div class="loot-info" id="gold-info">⚠️ 2+ Players</div>
+                        </div>
+
+                        <!-- Painting -->
+                        <div class="loot-card">
+                            <div class="loot-icon">🎨</div>
+                            <div class="loot-name">Painting</div>
+                            <div class="spinner">
+                                <button class="spin-btn" onclick="adjust('Painting', -1)">-</button>
+                                <input type="number" id="inp-Painting" value="0" readonly>
+                                <button class="spin-btn" onclick="adjust('Painting', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Cocaine -->
+                        <div class="loot-card">
+                            <div class="loot-icon">⚪</div>
+                            <div class="loot-name">Cocaine</div>
+                            <div class="spinner">
+                                <button class="spin-btn" onclick="adjust('Cocaine', -1)">-</button>
+                                <input type="number" id="inp-Cocaine" value="0" readonly>
+                                <button class="spin-btn" onclick="adjust('Cocaine', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Weed -->
+                        <div class="loot-card">
+                            <div class="loot-icon">🌿</div>
+                            <div class="loot-name">Weed</div>
+                            <div class="spinner">
+                                <button class="spin-btn" onclick="adjust('Weed', -1)">-</button>
+                                <input type="number" id="inp-Weed" value="0" readonly>
+                                <button class="spin-btn" onclick="adjust('Weed', 1)">+</button>
+                            </div>
+                        </div>
+
+                        <!-- Cash -->
+                        <div class="loot-card">
+                            <div class="loot-icon">💵</div>
+                            <div class="loot-name">Cash</div>
+                            <div class="spinner">
+                                <button class="spin-btn" onclick="adjust('Cash', -1)">-</button>
+                                <input type="number" id="inp-Cash" value="0" readonly>
+                                <button class="spin-btn" onclick="adjust('Cash', 1)">+</button>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Toggles -->
+                <div class="section row-section" style="justify-content: center; flex-wrap: wrap;">
+                    <label class="toggle-container">
+                        <input type="checkbox" id="modeCheck">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Hard Mode</span>
+                    </label>
+
+                    <label class="toggle-container">
+                        <input type="checkbox" id="eliteCheck">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Elite Challenge</span>
+                    </label>
+
+                    <label class="toggle-container">
+                        <input type="checkbox" id="safeCheck">
+                        <span class="toggle-slider"></span>
+                        <span class="toggle-label">Office Safe</span>
+                    </label>
+                </div>
+
+                <!-- Player Cuts -->
+                <div class="section" id="cuts-section">
+                    <label class="section-title">Player Cuts <span id="total-cut-label"
+                            style="float:right; color:var(--primary)">Total: 100%</span></label>
+                    <div class="cuts-grid" id="cuts-container">
+                        <!-- Dynamic sliders injected by JS -->
+                    </div>
+                </div>
+
+                <!-- Results -->
+                <div class="result-card">
+                    <div class="result-header">Potential Take (Net)</div>
+                    <div class="result-amount" id="totalTake">$0 - $0</div>
+                    <div class="result-breakdown" id="breakdown">
+                        Target: $0<br>
+                        Secondary: $0<br>
+                        Fees: $0
+                    </div>
+                    <div class="cuts-display" id="cuts-display">
+                        <!-- Payouts per player -->
+                    </div>
+                    <div class="watermark">Made by golge45454</div>
+                </div>
+
+            </div>
+
+            <!-- SETTINGS TAB -->
+            <div id="settings" class="tab-content">
+                <div class="section">
+                    <label class="section-title">App Settings</label>
+                    <p style="opacity: 0.6;">More options coming soon...</p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script src="renderer.js"></script>
+</body>
+
+</html>

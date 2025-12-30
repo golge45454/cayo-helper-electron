@@ -1,0 +1,14 @@
+{
+  "name": "cayo-helper-electron",
+  "version": "1.0.0",
+  "description": "Cayo Perico Heist Loot Calculator",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "npx electron-packager . \"CayoHelper\" --platform=win32 --arch=x64 --overwrite"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-packager": "^17.1.2"
+  }
+}
