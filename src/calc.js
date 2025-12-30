@@ -25,6 +25,7 @@ function calculateLoot(inputs) {
         elite,
         officeSafe, // NEW: Office Safe toggle
         lootCounts,
+        usePercent,
         cuts // Array of percentages [Host, P1, P2, P3]
     } = inputs;
 
@@ -58,82 +59,86 @@ function calculateLoot(inputs) {
 
     // 3. Sequential Bag Filling Simulation
     const playerNames = ["Host", "Player 1", "Player 2", "Player 3"];
-
     let secondaryMin = 0;
     let secondaryMax = 0;
     let log = [];
 
-    let playerIdx = 0;
-    let currentBagFill = 0.0; // 0 to 100
+    // Separate and Sort
+    let discreteOptions = [];
+    let dividableOptions = [];
+    for (let [name, data] of Object.entries(LOOT_DATA)) {
+        let count = lootCounts[name] || 0;
+        if (count > 0) {
+            let density = data.max / data.weight;
+            let item = {
+                name,
+                density,
+                weight: data.weight,
+                min_val: data.min,
+                max_val: data.max,
+                dividable: data.dividable,
+                count: count
+            };
+            if (data.dividable) dividableOptions.push(item);
+            else discreteOptions.push(item);
+        }
+    }
+    dividableOptions.sort((a, b) => b.density - a.density);
+    discreteOptions.sort((a, b) => b.density - a.density);
 
-    // Iterate through our sorted optimization pile
-    for (let item of lootOptions) {
-        if (playerIdx >= playerCount) break;
+    let playerBags = Array(playerCount).fill(0).map(() => ({ fill: 0, log: [] }));
 
-        let availableCount = item.count;
-
-        while (availableCount > 0.001 && playerIdx < playerCount) {
-            let spaceLeft = 100.0 - currentBagFill;
-
-            // Check if bag full (bounds check)
-            if (spaceLeft <= 0.001) {
-                log.push(`--- ${playerNames[playerIdx].toUpperCase()} FILLED THEIR BAG ---`);
-                playerIdx++;
-                currentBagFill = 0.0;
-                spaceLeft = 100.0;
-                if (playerIdx >= playerCount) break;
-            }
-
-            let amountTaken = 0.0;
-
-            if (item.dividable) {
-                let maxFitting = spaceLeft / item.weight;
-                amountTaken = Math.min(availableCount, maxFitting);
-            } else {
-                // Discrete (Painting)
-                if (spaceLeft >= (item.weight - 0.01)) {
-                    amountTaken = 1.0;
-                } else {
-                    // Won't fit. Close bag early.
-                    log.push(`--- ${playerNames[playerIdx].toUpperCase()} FILLED THEIR BAG ---`);
-                    playerIdx++;
-                    currentBagFill = 0.0;
-                    spaceLeft = 100.0;
-                    if (playerIdx >= playerCount) break;
-
-                    // Try again in new bag
-                    if (spaceLeft >= (item.weight - 0.01)) {
-                        amountTaken = 1.0;
-                    } else {
-                        amountTaken = 0.0;
-                    }
-                }
-            }
-
-            if (amountTaken > 0) {
-                secondaryMin += amountTaken * item.min_val;
-                secondaryMax += amountTaken * item.max_val;
-
-                availableCount -= amountTaken;
-                currentBagFill += (amountTaken * item.weight);
-
-                // Log entry
-                if (item.dividable) {
-                    log.push(`${item.name}: ${amountTaken.toFixed(2)} batches`);
-                } else {
-                    log.push(`${item.name}: ${Math.round(amountTaken)} painting`);
-                }
-            } else {
-                // Cannot fit discrete item, end of this item pile for this strategy
-                break;
+    // A. Priority: Discrete Items (Paintings)
+    for (let item of discreteOptions) {
+        let available = item.count;
+        for (let pIdx = 0; pIdx < playerCount && available > 0; pIdx++) {
+            let bag = playerBags[pIdx];
+            while (available > 0 && bag.fill + item.weight <= 100.1) {
+                secondaryMin += item.min_val;
+                secondaryMax += item.max_val;
+                bag.fill += item.weight;
+                available--;
+                bag.log.push(`${playerNames[pIdx]} collects 1 painting`);
+                if (bag.fill >= 99.9) bag.log.push(`${playerNames[pIdx]} filled their bag`);
             }
         }
     }
 
-    // Log final filled message if applicable
-    if (currentBagFill >= 99.9 && playerIdx < playerCount) {
-        log.push(`--- ${playerNames[playerIdx].toUpperCase()} FILLED THEIR BAG ---`);
+    // B. Dividable Items (Gold, Cocaine, etc.)
+    for (let item of dividableOptions) {
+        let available = item.count;
+        for (let pIdx = 0; pIdx < playerCount && available > 0.001; pIdx++) {
+            let bag = playerBags[pIdx];
+            let spaceLeft = 100.0 - bag.fill;
+            if (spaceLeft <= 0.001) continue;
+
+            let maxFitting = spaceLeft / item.weight;
+            let amountTaken = Math.min(available, maxFitting);
+
+            if (amountTaken > 0.001) {
+                secondaryMin += amountTaken * item.min_val;
+                secondaryMax += amountTaken * item.max_val;
+                bag.fill += (amountTaken * item.weight);
+                available -= amountTaken;
+
+                if (amountTaken >= 0.999 && amountTaken <= 1.001) {
+                    bag.log.push(`${playerNames[pIdx]} collects 1 batch of ${item.name}`);
+                } else {
+                    const displayAmt = Math.round(amountTaken * 100) / 100;
+                    if (usePercent) {
+                        bag.log.push(`${playerNames[pIdx]} collects ${(displayAmt * 100).toFixed(0)}% of 1 batch of ${item.name}`);
+                    } else {
+                        bag.log.push(`${playerNames[pIdx]} collects ${displayAmt} batches of ${item.name}`);
+                    }
+                }
+
+                if (bag.fill >= 99.9) bag.log.push(`${playerNames[pIdx]} filled their bag`);
+            }
+        }
     }
+
+    // Combine player logs into final log
+    playerBags.forEach(bag => log.push(...bag.log));
 
     // 4. Office Safe (adds fixed 100K to max only)
     let officeSafeAmount = officeSafe ? 100000 : 0;

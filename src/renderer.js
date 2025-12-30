@@ -6,10 +6,12 @@ const playerValue = document.getElementById('playerValue');
 const modeCheck = document.getElementById('modeCheck');
 const eliteCheck = document.getElementById('eliteCheck');
 const safeCheck = document.getElementById('safeCheck'); // NEW
+const notationToggle = document.getElementById('notationToggle');
 const totalTake = document.getElementById('totalTake');
 const breakdown = document.getElementById('breakdown');
 const cutsContainer = document.getElementById('cuts-container');
 const cutsDisplay = document.getElementById('cuts-display');
+const guideList = document.getElementById('guide-list');
 const goldCard = document.getElementById('card-Gold');
 const totalCutLabel = document.getElementById('total-cut-label');
 
@@ -27,7 +29,8 @@ let state = {
         "Weed": 0,
         "Cash": 0
     },
-    cuts: [100, 0, 0, 0] // Host, P1, P2, P3
+    cuts: [100, 0, 0, 0], // Host, P1, P2, P3
+    usePercent: false
 };
 
 const PLAYER_NAMES = ["Host", "Player 1", "Player 2", "Player 3"];
@@ -89,6 +92,11 @@ function init() {
 
     safeCheck.addEventListener('change', (e) => {
         state.officeSafe = e.target.checked;
+        updateUI();
+    });
+
+    notationToggle.addEventListener('change', (e) => {
+        state.usePercent = e.target.checked;
         updateUI();
     });
 
@@ -235,6 +243,22 @@ function updateUI() {
     } else {
         cutsDisplay.style.display = 'none';
         cutsDisplay.innerHTML = '';
+    }
+
+    // 5. Update Guide
+    guideList.innerHTML = '';
+    if (results.log && results.log.length > 0) {
+        results.log.forEach(msg => {
+            const div = document.createElement('div');
+            div.className = 'guide-step';
+            if (msg.includes('filled their bag')) {
+                div.classList.add('filled');
+            }
+            div.innerText = msg;
+            guideList.appendChild(div);
+        });
+    } else {
+        guideList.innerHTML = '<p style="opacity: 0.5; padding: 10px;">No loot collected. Add items to see the guide!</p>';
     }
 }
 
