@@ -9,6 +9,9 @@ A modern, glassmorphism-themed loot calculator for the Cayo Perico heist in GTA 
 - **Office Safe**: Optional calculation for the office safe loot.
 - **Premium UI**: Custom-built glassmorphism design with animated transitions and teal accents.
 
+## Installation
+- Go to the releases tab and install the last release.
+
 ## Development
 To run the app in development mode:
 ```bash
