@@ -26,6 +26,7 @@ function calculateLoot(inputs) {
         officeSafe, // NEW: Office Safe toggle
         lootCounts,
         usePercent,
+        highPrecision,
         cuts // Array of percentages [Host, P1, P2, P3]
     } = inputs;
 
@@ -124,11 +125,12 @@ function calculateLoot(inputs) {
                 if (amountTaken >= 0.999 && amountTaken <= 1.001) {
                     bag.log.push(`${playerNames[pIdx]} collects 1 batch of ${item.name}`);
                 } else {
-                    const displayAmt = Math.round(amountTaken * 100) / 100;
+                    const precision = highPrecision ? 2 : 1;
+                    const displayAmt = Math.round(amountTaken * Math.pow(10, precision)) / Math.pow(10, precision);
                     if (usePercent) {
                         bag.log.push(`${playerNames[pIdx]} collects ${(displayAmt * 100).toFixed(0)}% of 1 batch of ${item.name}`);
                     } else {
-                        bag.log.push(`${playerNames[pIdx]} collects ${displayAmt} batches of ${item.name}`);
+                        bag.log.push(`${playerNames[pIdx]} collects ${displayAmt.toFixed(precision)} batches of ${item.name}`);
                     }
                 }
 

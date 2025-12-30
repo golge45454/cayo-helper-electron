@@ -7,6 +7,7 @@ const modeCheck = document.getElementById('modeCheck');
 const eliteCheck = document.getElementById('eliteCheck');
 const safeCheck = document.getElementById('safeCheck'); // NEW
 const notationToggle = document.getElementById('notationToggle');
+const precisionToggle = document.getElementById('precisionToggle');
 const totalTake = document.getElementById('totalTake');
 const breakdown = document.getElementById('breakdown');
 const cutsContainer = document.getElementById('cuts-container');
@@ -30,13 +31,15 @@ let state = {
         "Cash": 0
     },
     cuts: [100, 0, 0, 0], // Host, P1, P2, P3
-    usePercent: false
+    usePercent: false,
+    highPrecision: false
 };
 
 const PLAYER_NAMES = ["Host", "Player 1", "Player 2", "Player 3"];
 
 // --- Init ---
 function init() {
+    loadState();
     // Listeners
     playerSlider.addEventListener('input', (e) => {
         state.playerCount = parseInt(e.target.value);
@@ -46,6 +49,7 @@ function init() {
         resetCuts();
         renderCutsSliders();
 
+        saveState();
         updateUI();
     });
 
@@ -69,6 +73,7 @@ function init() {
             document.querySelectorAll('.select-option').forEach(opt => opt.classList.remove('selected'));
             option.classList.add('selected');
 
+            saveState();
             updateUI();
         });
     });
@@ -82,21 +87,31 @@ function init() {
 
     modeCheck.addEventListener('change', (e) => {
         state.mode = e.target.checked ? "Hard" : "Normal";
+        saveState();
         updateUI();
     });
 
     eliteCheck.addEventListener('change', (e) => {
         state.elite = e.target.checked;
+        saveState();
         updateUI();
     });
 
     safeCheck.addEventListener('change', (e) => {
         state.officeSafe = e.target.checked;
+        saveState();
         updateUI();
     });
 
     notationToggle.addEventListener('change', (e) => {
         state.usePercent = e.target.checked;
+        saveState();
+        updateUI();
+    });
+
+    precisionToggle.addEventListener('change', (e) => {
+        state.highPrecision = e.target.checked;
+        saveState();
         updateUI();
     });
 
@@ -259,6 +274,40 @@ function updateUI() {
         });
     } else {
         guideList.innerHTML = '<p style="opacity: 0.5; padding: 10px;">No loot collected. Add items to see the guide!</p>';
+    }
+}
+
+function saveState() {
+    localStorage.setItem('cayo-state', JSON.stringify(state));
+}
+
+function loadState() {
+    const saved = localStorage.getItem('cayo-state');
+    if (saved) {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+
+        // Apply to UI
+        playerSlider.value = state.playerCount;
+        playerValue.innerText = state.playerCount + (state.playerCount > 1 ? " Players" : " Player");
+        modeCheck.checked = state.mode === "Hard";
+        eliteCheck.checked = state.elite;
+        safeCheck.checked = state.officeSafe;
+        notationToggle.checked = state.usePercent;
+        precisionToggle.checked = state.highPrecision;
+
+        // Custom Dropdown UI Update
+        const selectedText = document.getElementById('selectedMainTarget');
+        if (selectedText) selectedText.innerText = state.mainTarget;
+        document.querySelectorAll('.select-option').forEach(option => {
+            if (option.dataset.value === state.mainTarget) {
+                option.classList.add('selected');
+            } else {
+                option.classList.remove('selected');
+            }
+        });
+
+        renderCutsSliders();
     }
 }
 
